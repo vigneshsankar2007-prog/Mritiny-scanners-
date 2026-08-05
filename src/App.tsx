@@ -20,7 +20,12 @@ import {
   Sparkles,
   RefreshCw,
   Clock,
-  ExternalLink
+  ExternalLink,
+  Lock,
+  User,
+  Key,
+  LogOut,
+  ShieldCheck
 } from "lucide-react";
 import { 
   ResponsiveContainer, 
@@ -62,6 +67,14 @@ export default function App() {
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uploadSuccess, setUploadSuccess] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Authentication State
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [usernameInput, setUsernameInput] = useState("");
+  const [passwordInput, setPasswordInput] = useState("");
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [pendingUpload, setPendingUpload] = useState(false);
 
   // Generate historical trend data from assets
   const trends = useMemo(() => generateHistoricalTrends(assets), [assets]);
@@ -167,9 +180,35 @@ export default function App() {
     if (event.target) event.target.value = "";
   };
 
-  // Trigger manual click on file input
+  // Trigger manual click on file input (with authentication check)
   const triggerFileSelect = () => {
-    fileInputRef.current?.click();
+    if (!isAuthenticated) {
+      setAuthError(null);
+      setUsernameInput("");
+      setPasswordInput("");
+      setPendingUpload(true);
+      setIsAuthModalOpen(true);
+    } else {
+      fileInputRef.current?.click();
+    }
+  };
+
+  // Handle Authentication submit
+  const handleAuthSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (usernameInput.trim() === "admin" && passwordInput.trim() === "admin") {
+      setIsAuthenticated(true);
+      setIsAuthModalOpen(false);
+      setAuthError(null);
+      if (pendingUpload) {
+        setPendingUpload(false);
+        setTimeout(() => {
+          fileInputRef.current?.click();
+        }, 150);
+      }
+    } else {
+      setAuthError("Authentication failed. Invalid username or password (Default: admin / admin).");
+    }
   };
 
   // Download Sample Nessus XML
@@ -306,6 +345,38 @@ export default function App() {
               accept=".xml" 
               className="hidden" 
             />
+
+            {/* Auth Status / Login Badge */}
+            {isAuthenticated ? (
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center gap-1 rounded-md bg-emerald-950/40 border border-emerald-800/50 px-2.5 py-1.5 text-xs font-semibold text-emerald-300">
+                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+                  Admin Authenticated
+                </span>
+                <button
+                  onClick={() => setIsAuthenticated(false)}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#30363d] bg-[#21262d] px-2.5 py-1.5 text-xs text-slate-400 hover:text-slate-200 hover:bg-[#30363d] transition-colors"
+                  title="Log out from admin session"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  Logout
+                </button>
+              </div>
+            ) : (
+              <button
+                onClick={() => {
+                  setAuthError(null);
+                  setUsernameInput("");
+                  setPasswordInput("");
+                  setPendingUpload(false);
+                  setIsAuthModalOpen(true);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#30363d] bg-[#21262d] px-3 py-2 text-xs font-semibold text-slate-200 shadow-sm hover:bg-[#30363d] transition-colors"
+              >
+                <Lock className="h-3.5 w-3.5 text-slate-400" />
+                Admin Login
+              </button>
+            )}
 
             {/* Real Parser Loader */}
             <button 
@@ -932,6 +1003,96 @@ export default function App() {
         </footer>
 
       </main>
+
+      {/* Authentication Modal */}
+      {isAuthModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 animate-fade-in">
+          <div className="w-full max-w-md rounded-2xl border border-[#2d333b] bg-[#161b22] p-6 shadow-2xl space-y-5">
+            <div className="flex items-center justify-between border-b border-[#2d333b] pb-3">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-950/60 border border-indigo-800/40 text-indigo-400">
+                  <Lock className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-slate-100">Upload Authentication</h3>
+                  <p className="text-xs text-slate-400">Admin credentials required to upload XML scans</p>
+                </div>
+              </div>
+              <button 
+                onClick={() => setIsAuthModalOpen(false)}
+                className="text-slate-400 hover:text-slate-200 p-1 rounded-lg hover:bg-[#21262d] transition-colors"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="rounded-lg border border-indigo-900/30 bg-indigo-950/20 p-3 text-xs text-indigo-300 flex items-start gap-2">
+              <Info className="h-4 w-4 text-indigo-400 shrink-0 mt-0.5" />
+              <div>
+                <span className="font-semibold block text-indigo-200">System Credentials:</span>
+                Log in using <code className="bg-[#0d1117] px-1.5 py-0.5 rounded text-amber-300 font-mono">username: admin</code> and <code className="bg-[#0d1117] px-1.5 py-0.5 rounded text-amber-300 font-mono">password: admin</code>.
+              </div>
+            </div>
+
+            {authError && (
+              <div className="rounded-lg border border-red-900/40 bg-red-950/30 p-3 text-xs text-red-300 flex items-center gap-2">
+                <AlertTriangle className="h-4 w-4 text-red-400 shrink-0" />
+                <span>{authError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleAuthSubmit} className="space-y-4">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
+                  <User className="h-3.5 w-3.5 text-slate-400" />
+                  Username
+                </label>
+                <input 
+                  type="text"
+                  required
+                  value={usernameInput}
+                  onChange={(e) => setUsernameInput(e.target.value)}
+                  placeholder="Enter username (admin)"
+                  className="w-full rounded-lg border border-[#30363d] bg-[#0d1117] px-3.5 py-2 text-xs text-slate-100 placeholder-slate-500 outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                  autoFocus
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
+                  <Key className="h-3.5 w-3.5 text-slate-400" />
+                  Password
+                </label>
+                <input 
+                  type="password"
+                  required
+                  value={passwordInput}
+                  onChange={(e) => setPasswordInput(e.target.value)}
+                  placeholder="Enter password (admin)"
+                  className="w-full rounded-lg border border-[#30363d] bg-[#0d1117] px-3.5 py-2 text-xs text-slate-100 placeholder-slate-500 outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#2d333b]">
+                <button
+                  type="button"
+                  onClick={() => setIsAuthModalOpen(false)}
+                  className="rounded-lg border border-[#30363d] bg-[#21262d] px-4 py-2 text-xs font-semibold text-slate-300 hover:bg-[#30363d] transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="rounded-lg bg-indigo-600 border border-indigo-500 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-indigo-500 transition-colors flex items-center gap-1.5"
+                >
+                  <Lock className="h-3.5 w-3.5" />
+                  Authenticate & Upload
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
