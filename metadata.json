@@ -1,6 +1,6 @@
 {
-  "name": "Nessus Vulnerability Scanner",
-  "description": "Nessus Vulnerability Scanner and continuous compliance management dashboard for Nessus XML reports.",
+  "name": "Vulnerability Scanner",
+  "description": "Vulnerability Scanner and continuous compliance management dashboard for Nessus XML reports.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

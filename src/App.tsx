@@ -154,7 +154,7 @@ export default function App() {
 
   // Set document title
   useEffect(() => {
-    document.title = "Nessus Vulnerability Scanner";
+    document.title = "Vulnerability Scanner";
   }, []);
 
   // Handle Nessus File Upload
@@ -164,7 +164,7 @@ export default function App() {
 
     // Strict authentication check BEFORE reading or parsing file
     if (!isAuthenticated) {
-      setAuthError("Admin authentication required. Please log in with admin / admin to upload Nessus XML files.");
+      setAuthError("Admin authentication required. Please log in to upload Nessus XML files.");
       setUsernameInput("");
       setPasswordInput("");
       setPendingUpload(true);
@@ -223,7 +223,7 @@ export default function App() {
         }, 150);
       }
     } else {
-      setAuthError("Authentication failed. Invalid username or password (Default: admin / admin).");
+      setAuthError("Authentication failed. Invalid username or password.");
     }
   };
 
@@ -324,7 +324,7 @@ export default function App() {
               <Shield className="h-5.5 w-5.5 text-indigo-400" />
             </div>
             <div>
-              <h1 className="text-xl font-bold tracking-tight text-slate-100">Nessus Vulnerability Scanner</h1>
+              <h1 className="text-xl font-bold tracking-tight text-slate-100">Vulnerability Scanner</h1>
               <p className="text-xs text-slate-400 font-mono">Nessus Continuous Scheduled Compliance Adaptor</p>
             </div>
           </div>
@@ -1042,14 +1042,6 @@ export default function App() {
               </button>
             </div>
 
-            <div className="rounded-lg border border-indigo-900/30 bg-indigo-950/20 p-3 text-xs text-indigo-300 flex items-start gap-2">
-              <Info className="h-4 w-4 text-indigo-400 shrink-0 mt-0.5" />
-              <div>
-                <span className="font-semibold block text-indigo-200">System Credentials:</span>
-                Log in using <code className="bg-[#0d1117] px-1.5 py-0.5 rounded text-amber-300 font-mono">username: admin</code> and <code className="bg-[#0d1117] px-1.5 py-0.5 rounded text-amber-300 font-mono">password: admin</code>.
-              </div>
-            </div>
-
             {authError && (
               <div className="rounded-lg border border-red-900/40 bg-red-950/30 p-3 text-xs text-red-300 flex items-center gap-2">
                 <AlertTriangle className="h-4 w-4 text-red-400 shrink-0" />
@@ -1068,7 +1060,7 @@ export default function App() {
                   required
                   value={usernameInput}
                   onChange={(e) => setUsernameInput(e.target.value)}
-                  placeholder="Enter username (admin)"
+                  placeholder="Enter username"
                   className="w-full rounded-lg border border-[#30363d] bg-[#0d1117] px-3.5 py-2 text-xs text-slate-100 placeholder-slate-500 outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                   autoFocus
                 />
@@ -1084,7 +1076,7 @@ export default function App() {
                   required
                   value={passwordInput}
                   onChange={(e) => setPasswordInput(e.target.value)}
-                  placeholder="Enter password (admin)"
+                  placeholder="Enter password"
                   className="w-full rounded-lg border border-[#30363d] bg-[#0d1117] px-3.5 py-2 text-xs text-slate-100 placeholder-slate-500 outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500"
                 />
               </div>
