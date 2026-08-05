@@ -1,4 +1,4 @@
-import React, { useState, useRef, useMemo } from "react";
+import React, { useState, useRef, useMemo, useEffect } from "react";
 import { 
   Shield, 
   Upload, 
@@ -152,10 +152,26 @@ export default function App() {
     });
   }, [assets, searchQuery, buFilter, ownerFilter]);
 
+  // Set document title
+  useEffect(() => {
+    document.title = "Nessus Vulnerability Scanner";
+  }, []);
+
   // Handle Nessus File Upload
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
+
+    // Strict authentication check BEFORE reading or parsing file
+    if (!isAuthenticated) {
+      setAuthError("Admin authentication required. Please log in with admin / admin to upload Nessus XML files.");
+      setUsernameInput("");
+      setPasswordInput("");
+      setPendingUpload(true);
+      setIsAuthModalOpen(true);
+      if (event.target) event.target.value = "";
+      return;
+    }
 
     const reader = new FileReader();
     reader.onload = (e) => {
@@ -308,7 +324,7 @@ export default function App() {
               <Shield className="h-5.5 w-5.5 text-indigo-400" />
             </div>
             <div>
-              <h1 className="text-xl font-bold tracking-tight text-slate-100">Vulnerability Risk Manager</h1>
+              <h1 className="text-xl font-bold tracking-tight text-slate-100">Nessus Vulnerability Scanner</h1>
               <p className="text-xs text-slate-400 font-mono">Nessus Continuous Scheduled Compliance Adaptor</p>
             </div>
           </div>

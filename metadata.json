@@ -1,6 +1,6 @@
 {
-  "name": "Vulnerability Risk Manager",
-  "description": "A high-fidelity vulnerability management dashboard designed for Nessus XML scans. Tracks asset, weekly, monthly, and quarterly trends over 12 months with risk measurements across assets, business units, and the organization.",
+  "name": "Nessus Vulnerability Scanner",
+  "description": "Nessus Vulnerability Scanner and continuous compliance management dashboard for Nessus XML reports.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
